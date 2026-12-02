@@ -113,7 +113,7 @@ export default async function OrderPage({ params }: { params: Promise<{ referenc
               return (
                 <li key={i.id} className="flex items-center gap-3 text-sm">
                   <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-mist">
-                    {art && <FlowerArt art={art.art} seed={art.slug} className="size-full p-0.5" />}
+                    {art && <FlowerArt art={art.art} seed={art.slug} image={art.image} className="size-full p-0.5" />}
                   </span>
                   <span className="flex-1">{i.quantity > 1 && `${i.quantity} × `}{i.name}</span>
                   <span className="font-medium">{rand(i.unitPrice * i.quantity)}</span>

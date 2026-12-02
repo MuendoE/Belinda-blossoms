@@ -84,7 +84,7 @@ export default async function GiftLinkPage({ params, searchParams }: { params: P
               {link.items.map((i) => (
                 <li key={i.id} className="flex items-center gap-4 py-3">
                   <Link href={`/shop/${i.product.slug}`} className="size-20 shrink-0 overflow-hidden rounded-xl" style={{ background: artTint(parseArt(i.product.art)) }}>
-                    <FlowerArt art={i.product.art} seed={i.product.slug} className="size-full p-1" />
+                    <FlowerArt art={i.product.art} seed={i.product.slug} image={i.product.image} className="size-full p-1" />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{i.product.name}</p>

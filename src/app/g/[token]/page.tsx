@@ -33,7 +33,7 @@ export default async function GiftPage({ params, searchParams }: { params: Promi
     include: {
       user: { select: { name: true } },
       occasion: { select: { name: true, suggested: true } },
-      items: { include: { product: { select: { slug: true, name: true, art: true, category: true } } } },
+      items: { include: { product: { select: { slug: true, name: true, art: true, image: true, category: true } } } },
       order: { select: { deliveryDate: true, deliveryOption: true } },
     },
   });
@@ -92,7 +92,7 @@ export default async function GiftPage({ params, searchParams }: { params: Promi
             {link.items.map((i) => (
               <li key={i.id} className="flex items-center gap-4 rounded-2xl bg-white p-3">
                 <span className="size-16 shrink-0 overflow-hidden rounded-xl" style={{ background: artTint(parseArt(i.product.art)) }}>
-                  <FlowerArt art={i.product.art} seed={i.product.slug} className="size-full p-1" />
+                  <FlowerArt art={i.product.art} seed={i.product.slug} image={i.product.image} className="size-full p-1" />
                 </span>
                 <span className="font-semibold">{i.product.name}</span>
               </li>
@@ -125,6 +125,7 @@ export default async function GiftPage({ params, searchParams }: { params: Promi
     description: p.shortDescription,
     group: GROUP_OF[p.category] ?? "flowers",
     art: p.art,
+    image: p.image,
     petals: petalsFor(p.price, link.budget),
     inSeason: isInSeason(p.seasons, season),
   });

@@ -83,7 +83,7 @@ export default async function RecipientsPage() {
                     <div className="mt-2 flex gap-3 overflow-x-auto">
                       {picks[i].map(({ product }) => (
                         <Link key={product.slug} href={`/shop/${product.slug}`} className="flex w-36 shrink-0 items-center gap-2 rounded-xl bg-mist p-2 text-sm hover:ring-2 hover:ring-line">
-                          <span className="size-10 shrink-0"><FlowerArt art={product.art} seed={product.slug} className="size-full" /></span>
+                          <span className="size-10 shrink-0"><FlowerArt art={product.art} seed={product.slug} image={product.image} className="size-full rounded-lg" /></span>
                           <span className="leading-tight">{product.name}</span>
                         </Link>
                       ))}

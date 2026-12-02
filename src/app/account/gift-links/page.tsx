@@ -49,7 +49,7 @@ export default async function GiftLinksPage() {
               <li key={l.id}>
                 <Link href={`/account/gift-links/${l.id}`} className="flex items-center gap-4 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-line">
                   <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-kraft-tint">
-                    {first ? <FlowerArt art={first.art} seed={first.slug} className="size-full p-1" /> : <Icon name="gift" className="size-7 text-kraft" />}
+                    {first ? <FlowerArt art={first.art} seed={first.slug} image={first.image} className="size-full p-1" /> : <Icon name="gift" className="size-7 text-kraft" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

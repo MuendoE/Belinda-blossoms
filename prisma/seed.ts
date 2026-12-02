@@ -11,6 +11,7 @@ import type { ArtRecipe } from "../src/lib/art";
 import { addDays, saNow } from "../src/lib/delivery";
 import { giftLinkToken, orderReference } from "../src/lib/ids";
 import { FEELINGS, type FeelingId } from "../src/lib/catalog";
+import { productPhotoUrl } from "./product-photos";
 
 const prisma = new PrismaClient();
 
@@ -690,6 +691,7 @@ async function main() {
         style: p.style,
         seasons: p.seasons ?? "",
         art: JSON.stringify(p.art),
+        image: productPhotoUrl(p.slug),
         bestseller: p.bestseller ?? false,
         sameDay: p.category !== "tribute",
         sortOrder: i,

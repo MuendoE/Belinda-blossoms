@@ -43,7 +43,7 @@ export default async function OrdersPage() {
           <li key={o.id} className="flex flex-col gap-4 rounded-2xl bg-white p-4 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-4">
               <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-mist">
-                {art && <FlowerArt art={art.art} seed={art.slug} className="size-full p-1" />}
+                {art && <FlowerArt art={art.art} seed={art.slug} image={art.image} className="size-full p-1" />}
               </div>
               <div className="min-w-0">
                 <p className="font-semibold">To {o.recipientName}, {prettyDate(o.deliveryDate, true)}</p>

@@ -62,6 +62,8 @@ export type ResolvedLine = {
   lineTotal: number;
   art: string;
   artSeed: string;
+  /** Product photo (the main flower for a package), when there is one. */
+  image: string | null;
   category: string;
   href: string;
   includes: string[];
@@ -101,6 +103,7 @@ export async function resolveCart(state?: CartState) {
         lineTotal: p.price * line.qty,
         art: p.art,
         artSeed: p.slug,
+        image: p.image,
         category: p.category,
         href: `/shop/${p.slug}`,
         includes: [],
@@ -120,6 +123,7 @@ export async function resolveCart(state?: CartState) {
         lineTotal: pkg.price * line.qty,
         art: main?.product.art ?? "{}",
         artSeed: main?.product.slug ?? pkg.slug,
+        image: main?.product.image ?? null,
         category: "package",
         href: `/occasions/${pkg.occasion.slug}#${pkg.slug}`,
         includes: pkg.items.map((i) => (i.quantity > 1 ? `${i.quantity} × ${i.product.name}` : i.product.name)),

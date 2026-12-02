@@ -88,7 +88,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         resume={resume}
         sandbox={payfastConfig()?.sandbox ?? true}
         now={saNow()}
-        lines={cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, lineTotal: l.lineTotal, art: l.art, artSeed: l.artSeed }))}
+        lines={cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, lineTotal: l.lineTotal, art: l.art, artSeed: l.artSeed, image: l.image }))}
         subtotal={cart.subtotal}
         member={user ? { name: user.name, email: user.email, tierName: tier.name, discountRate: tier.discount, freeDelivery: tier.freeDelivery } : null}
         recipients={saved}

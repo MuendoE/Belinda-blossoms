@@ -13,7 +13,7 @@ export default async function OccasionsPage() {
     include: {
       packages: {
         orderBy: { sortOrder: "asc" },
-        include: { items: { include: { product: { select: { slug: true, art: true, category: true } } } } },
+        include: { items: { include: { product: { select: { slug: true, art: true, image: true, category: true } } } } },
       },
     },
   });
@@ -43,7 +43,7 @@ export default async function OccasionsPage() {
                 return (
                   <Link key={o.slug} href={`/occasions/${o.slug}`} className="group flex items-center gap-4 rounded-[var(--radius-card)] p-4 transition-shadow hover:shadow-[0_0_0_2px_var(--color-ink)]" style={{ background: o.tone }}>
                     <div className="size-24 shrink-0 rounded-2xl bg-white/60">
-                      {main && <FlowerArt art={main.art} seed={main.slug} className="size-full p-1.5" />}
+                      {main && <FlowerArt art={main.art} seed={main.slug} image={main.image} className="size-full p-1.5" />}
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-sans text-lg font-bold leading-tight group-hover:underline group-hover:underline-offset-2">{o.name}</h3>

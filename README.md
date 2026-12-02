@@ -42,6 +42,7 @@ npm run db:reset
 ```
 prisma/schema.prisma        data model
 prisma/seed.ts              catalogue, occasions and packages, demo sender
+prisma/product-photos.ts    product photo for each product (Unsplash, see IMAGE_CREDITS.md)
 src/lib/
   delivery.ts               delivery options, cut-offs, fees, South African time (shared by client and server)
   seasons.ts                southern-hemisphere seasons and seasonal flower guide
@@ -114,7 +115,7 @@ Going live: set `PAYFAST_SANDBOX="false"`, your live merchant id, key and passph
 | --- | --- | --- |
 | Payments | PayFast hosted checkout in **sandbox** mode (see [Payments](#payments-payfast)); no card details touch our pages | Your own PayFast merchant account with `PAYFAST_SANDBOX="false"` and live credentials |
 | Email | `sendEmail` in `src/lib/notify.ts` logs to the server console | Postmark, Resend or Amazon SES |
-| Images | Generated SVG illustrations | Set `Product.image` to a photo URL. Cards and product pages use it automatically. |
+| Images | Free-licence Unsplash stock photos (credits in [IMAGE_CREDITS.md](IMAGE_CREDITS.md)), with the generated illustrations as a fallback | Your own product photography: set the photo URL per product in the admin area, or in `prisma/product-photos.ts` and reseed. Every product thumbnail on the site uses it. |
 | Order status | Set to `paid` | An admin or florist screen to move orders through preparing, out for delivery and delivered |
 | Reminders | Shown in the app | A daily job that emails reminders 7 days ahead |
 | Database | SQLite | Postgres |

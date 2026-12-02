@@ -65,11 +65,11 @@ export default async function OccasionPage({ params }: Params) {
               return (
                 <article key={pkg.id} id={pkg.slug} className="flex scroll-mt-32 flex-col rounded-[var(--radius-card)] bg-white p-5 sm:p-6">
                   <div className="relative grid aspect-[4/3] place-items-center rounded-2xl" style={{ background: occasion.tone }}>
-                    {main[0] && <FlowerArt art={main[0].product.art} seed={main[0].product.slug} className="h-[92%]" title={main[0].product.name} />}
+                    {main[0] && <FlowerArt art={main[0].product.art} seed={main[0].product.slug} image={main[0].product.image} className={main[0].product.image ? "absolute inset-0 size-full rounded-2xl" : "h-[92%]"} title={main[0].product.name} />}
                     <div className="absolute bottom-2 right-2 flex -space-x-3">
                       {[...main.slice(1), ...extras].map((i) => (
                         <span key={i.id} className="size-14 rounded-full bg-white p-1 ring-2 ring-white" title={i.product.name}>
-                          <FlowerArt art={i.product.art} seed={i.product.slug} className="size-full" />
+                          <FlowerArt art={i.product.art} seed={i.product.slug} image={i.product.image} className="size-full rounded-full" />
                         </span>
                       ))}
                     </div>

@@ -15,6 +15,7 @@ export type ChoiceItem = {
   description: string;
   group: "flowers" | "plants" | "hampers" | "extras";
   art: string;
+  image?: string | null;
   petals: number | null;
   inSeason: boolean;
 };
@@ -203,7 +204,7 @@ export function GiftChooser(props: Props) {
 
           <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white p-4">
             <div className="size-20 shrink-0 overflow-hidden rounded-xl" style={{ background: artTint(parseArt(mainItem.art)) }}>
-              <FlowerArt art={mainItem.art} seed={mainItem.slug} className="size-full p-1" />
+              <FlowerArt art={mainItem.art} seed={mainItem.slug} image={mainItem.image} className="size-full p-1" />
             </div>
             <div>
               <p className="font-semibold">{mainItem.name}</p>
@@ -301,7 +302,7 @@ function ChoiceCard({
       className={`group relative flex flex-col rounded-[var(--radius-card)] bg-white p-2 text-left transition-shadow ${selected ? "ring-[3px] ring-ink" : "hover:ring-2 hover:ring-line"} disabled:cursor-not-allowed disabled:opacity-45`}
     >
       <span className="relative block aspect-square overflow-hidden rounded-2xl" style={{ background: compact ? "#f3f5f0" : artTint(parseArt(item.art)) }}>
-        <FlowerArt art={item.art} seed={item.slug} className={`size-full ${compact ? "p-2" : "p-[6%]"}`} />
+        <FlowerArt art={item.art} seed={item.slug} image={item.image} className={`size-full ${compact ? "p-2" : "p-[6%]"}`} />
         {selected && (
           <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-ink text-white">
             <Icon name="check" className="size-4" strokeWidth={3} />

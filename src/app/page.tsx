@@ -197,7 +197,7 @@ async function PersonalShelf({ userId, name }: { userId: string; name: string })
           {waiting.map((g) => (
             <Link key={g.id} href={`/account/gift-links/${g.id}`} className="flex items-center gap-4 rounded-2xl border-2 border-protea bg-white p-4">
               <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-protea-tint">
-                {g.items[0] && <FlowerArt art={g.items[0].product.art} seed={g.items[0].product.slug} className="size-full p-1" />}
+                {g.items[0] && <FlowerArt art={g.items[0].product.art} seed={g.items[0].product.slug} image={g.items[0].product.image} className="size-full p-1" />}
               </div>
               <div className="min-w-0">
                 <p className="font-semibold">{g.recipientName} has made their choice</p>

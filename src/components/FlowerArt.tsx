@@ -26,9 +26,19 @@ type Props = {
   /** Play the bloom-in animation (respects prefers-reduced-motion via CSS). */
   animate?: boolean;
   title?: string;
+  /** Product photo. When set it's shown instead of the illustration, filling the same box. */
+  image?: string | null;
 };
 
-export function FlowerArt({ art, seed, className, animate, title }: Props) {
+export function FlowerArt({ art, seed, className, animate, title, image }: Props) {
+  if (image) {
+    // Padding only makes sense around the illustration; the photo fills its frame.
+    const fill = (className ?? "").split(/\s+/).filter((c) => c && !/^p[xytrbl]?-/.test(c)).join(" ");
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={image} alt={title ?? ""} className={`${fill} object-cover`} loading="lazy" decoding="async" />
+    );
+  }
   const recipe = typeof art === "string" ? parseArt(art) : art;
   return (
     <svg

@@ -66,7 +66,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             {cart.lines.map((line) => (
               <li key={line.key} className="flex gap-4 py-5">
                 <Link href={line.href} className="size-20 shrink-0 overflow-hidden rounded-xl sm:size-24" style={{ background: artTint(parseArt(line.art)) }}>
-                  <FlowerArt art={line.art} seed={line.artSeed} className="size-full p-1" />
+                  <FlowerArt art={line.art} seed={line.artSeed} image={line.image} className="size-full p-1" />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
@@ -112,7 +112,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                     <input type="hidden" name="kind" value="product" />
                     <input type="hidden" name="slug" value={e.slug} />
                     <div className="aspect-square rounded-xl bg-mist">
-                      <FlowerArt art={e.art} seed={e.slug} className="size-full p-2" />
+                      <FlowerArt art={e.art} seed={e.slug} image={e.image} className="size-full p-2" />
                     </div>
                     <p className="mt-2 text-sm font-semibold leading-tight">{e.name}</p>
                     <p className="text-sm text-muted">{rand(e.price)}</p>

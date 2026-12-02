@@ -86,7 +86,7 @@ export default async function ProductPage({ params }: Params) {
                     <label key={e.slug} className="group relative flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-white p-2 has-[:checked]:border-ink has-[:checked]:ring-2 has-[:checked]:ring-ink">
                       <input type="checkbox" name="extras" value={e.slug} className="peer sr-only" />
                       <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-mist">
-                        <FlowerArt art={e.art} seed={e.slug} className="size-full p-0.5" />
+                        <FlowerArt art={e.art} seed={e.slug} image={e.image} className="size-full p-0.5" />
                       </span>
                       <span className="min-w-0 text-sm leading-tight">
                         <span className="block truncate font-medium">{e.name}</span>

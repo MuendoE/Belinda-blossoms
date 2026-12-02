@@ -34,7 +34,7 @@ export type SavedRecipient = {
 
 type Props = {
   now: SaNow;
-  lines: { key: string; name: string; qty: number; lineTotal: number; art: string; artSeed: string }[];
+  lines: { key: string; name: string; qty: number; lineTotal: number; art: string; artSeed: string; image: string | null }[];
   subtotal: number;
   member: { name: string; email: string; tierName: string; discountRate: number; freeDelivery: boolean } | null;
   recipients: SavedRecipient[];
@@ -395,7 +395,7 @@ export function CheckoutForm({ now, lines, subtotal, member, recipients, cardMes
           {lines.map((l) => (
             <li key={l.key} className="flex items-center gap-3 text-sm">
               <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-mist">
-                <FlowerArt art={l.art} seed={l.artSeed} className="size-full p-0.5" />
+                <FlowerArt art={l.art} seed={l.artSeed} image={l.image} className="size-full p-0.5" />
               </span>
               <span className="min-w-0 flex-1 leading-snug">
                 {l.qty > 1 && <span className="font-semibold">{l.qty} × </span>}
