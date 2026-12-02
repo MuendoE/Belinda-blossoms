@@ -10,7 +10,9 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:reset": "prisma db push --force-reset && prisma db seed",
-    "setup": "prisma db push && prisma db seed"
+    "setup": "prisma db push && prisma db seed",
+    "preview:build": "next build preview",
+    "preview:serve": "node preview/serve.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

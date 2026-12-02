@@ -1,5 +1,7 @@
 # Belinda Blossoms
 
+**Browse-only preview:** https://muendoe.github.io/Belinda-blossoms/ (static pages on GitHub Pages; cart, accounts and payments need the full app below).
+
 A florist storefront for South Africa that works on phones and desktops. Beyond a normal shop, it has:
 
 - **Let them choose**: the sender shares a private link, the recipient picks the flowers they want without seeing any prices, and the picks come back to the sender with prices to pay.
@@ -43,6 +45,7 @@ npm run db:reset
 prisma/schema.prisma        data model
 prisma/seed.ts              catalogue, occasions and packages, demo sender
 prisma/product-photos.ts    product photo for each product (Unsplash, see IMAGE_CREDITS.md)
+preview/                    browse-only static copy of the shop for GitHub Pages
 src/lib/
   delivery.ts               delivery options, cut-offs, fees, South African time (shared by client and server)
   seasons.ts                southern-hemisphere seasons and seasonal flower guide
@@ -108,6 +111,21 @@ cloudflared tunnel --url http://localhost:3000
 Then set `PAYFAST_NOTIFY_URL="https://<the-random-name>.trycloudflare.com/api/payments/payfast/notify"` in `.env` and restart `npm run dev`. On the sandbox payment page, pay with the test wallet. The server console logs each ITN check, and the order page turns to "Thank you" once it's marked paid. Without a tunnel, orders stay `pending` (the order page keeps "Confirming your payment").
 
 Going live: set `PAYFAST_SANDBOX="false"`, your live merchant id, key and passphrase, and make sure the app runs behind a proxy that sets `X-Forwarded-For` (Vercel, Cloudflare, nginx) so the IP check sees PayFast's address. PayFast's minimum payment is R5.
+
+## Static preview on GitHub Pages
+
+`preview/` is a separate, browse-only Next.js app that reuses the shop's components, libraries and seeded catalogue and exports them as static HTML: home, shop (filters run in the browser), every product, every occasion, the seasonal guide, delivery, and a "Let them choose" explainer. Cart, accounts, choice links, admin and payments need a server, so the preview shows a short notice in their place.
+
+`.github/workflows/pages.yml` publishes it to https://muendoe.github.io/Belinda-blossoms/ on every push to `main`, every Monday (so "in season" stays current) and on demand from the Actions tab. It seeds a throwaway SQLite database, so the preview always matches `prisma/seed.ts`, not your local data. In the repository's Settings, under Pages, the source must be "GitHub Actions".
+
+To check it locally before pushing:
+
+```bash
+npm run preview:build
+npm run preview:serve     # http://localhost:4173/Belinda-blossoms/
+```
+
+If the repository is renamed, set `PREVIEW_BASE_PATH` (for example `/new-name`) in the workflow.
 
 ## What's simulated, and what to plug in
 

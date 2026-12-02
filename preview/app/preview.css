@@ -1,0 +1,5 @@
+@import "../../src/app/globals.css";
+
+/* The preview's own markup plus every shared component it renders. */
+@source "../../src";
+@source "..";

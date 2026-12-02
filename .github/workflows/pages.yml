@@ -1,0 +1,56 @@
+# Publishes the browse-only preview (preview/) to GitHub Pages.
+# It seeds a throwaway SQLite database, exports the preview as static HTML and
+# deploys it. Runs on every push to main, weekly so the "in season" picks stay
+# current, and on demand from the Actions tab.
+name: Deploy preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 4 * * 1" # Mondays, 06:00 in South Africa
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: file:./preview.db
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Seed the catalogue
+        run: |
+          npx prisma generate
+          npx prisma db push --skip-generate
+          npx prisma db seed
+      - name: Export the preview
+        run: npm run preview:build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
