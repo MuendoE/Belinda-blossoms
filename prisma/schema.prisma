@@ -1,0 +1,244 @@
+// Belinda Blossoms data model.
+// SQLite for local development. To move to Postgres, change `provider` below
+// and DATABASE_URL — the models use no SQLite-only features.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String         @id @default(cuid())
+  name             String
+  email            String         @unique
+  phone            String?
+  passwordHash     String
+  // Preferences the sender told us directly (comma-separated). Learned
+  // preferences are derived from order history in src/lib/personalise.ts.
+  favouriteColours String         @default("")
+  favouriteFlowers String         @default("")
+  // Studio staff: can open /admin to run orders and the catalogue.
+  isAdmin          Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  recipients       Recipient[]
+  reminders        Reminder[]
+  orders           Order[]
+  giftLinks        GiftLink[]
+  notifications    Notification[]
+}
+
+// A sender's address book. Learns what each recipient likes from the picks
+// they make on gift links.
+model Recipient {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  relationship String?
+  phone        String?
+  addressLine  String?
+  suburb       String?
+  city         String?
+  postalCode   String?
+  addressType  String? // home | office | hospital | service
+  likedColours String     @default("")
+  likedFlowers String     @default("")
+  notes        String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  orders       Order[]
+  giftLinks    GiftLink[]
+  reminders    Reminder[]
+}
+
+// Dates a sender wants a nudge for (birthdays, anniversaries, etc).
+model Reminder {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipientId  String?
+  recipient    Recipient? @relation(fields: [recipientId], references: [id], onDelete: SetNull)
+  label        String
+  monthDay     String // "MM-DD", repeats yearly
+  occasionSlug String?
+  createdAt    DateTime   @default(now())
+}
+
+model Product {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  name             String
+  category         String // bouquet | arrangement | plant | hamper | tribute | extra
+  price            Int // whole rand, VAT inclusive
+  shortDescription String
+  description      String
+  colours          String // comma-separated
+  flowers          String // comma-separated
+  style            String // classic | romantic | garden | modern | luxe | fynbos
+  seasons          String         @default("") // comma-separated; empty = all year
+  art              String // JSON recipe for the illustration (see src/lib/art.ts)
+  image            String? // optional photo URL; illustration is used when empty
+  bestseller       Boolean        @default(false)
+  sameDay          Boolean        @default(true)
+  active           Boolean        @default(true)
+  sortOrder        Int            @default(0)
+  packageItems     PackageItem[]
+  orderItems       OrderItem[]
+  giftLinkItems    GiftLinkItem[]
+}
+
+model Occasion {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String
+  feeling      String // love | sorry | comfort | thanks | celebrate | work
+  tagline      String
+  description  String
+  tone         String // background tint hex
+  cardMessages String // JSON string[]
+  deliveryTip  String?
+  suggested    String     @default("") // comma-separated product slugs
+  sortOrder    Int        @default(0)
+  packages     Package[]
+  giftLinks    GiftLink[]
+}
+
+// A curated bundle for an occasion, priced below the sum of its parts.
+model Package {
+  id         String        @id @default(cuid())
+  slug       String        @unique
+  occasionId String
+  occasion   Occasion      @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  name       String
+  tier       String
+  blurb      String
+  price      Int
+  sortOrder  Int           @default(0)
+  items      PackageItem[]
+  orderItems OrderItem[]
+}
+
+model PackageItem {
+  id        String  @id @default(cuid())
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+}
+
+model Order {
+  id                   String      @id @default(cuid())
+  reference            String      @unique
+  userId               String?
+  user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  recipientId          String?
+  recipient            Recipient?  @relation(fields: [recipientId], references: [id], onDelete: SetNull)
+  giftLinkId           String?     @unique
+  giftLink             GiftLink?   @relation(fields: [giftLinkId], references: [id], onDelete: SetNull)
+  occasionSlug         String?
+  // pending = created at checkout, waiting for the payment provider to confirm.
+  // Only the payment webhook moves an order from pending to paid.
+  status               String      @default("pending") // pending | paid | preparing | out_for_delivery | delivered
+  senderName           String
+  senderEmail          String
+  senderPhone          String?
+  recipientName        String
+  recipientPhone       String
+  addressLine          String?
+  suburb               String?
+  city                 String
+  postalCode           String?
+  addressType          String?
+  deliveryInstructions String?
+  deliveryOption       String
+  deliveryDate         String // YYYY-MM-DD in South African time
+  deliveryWindow       String?
+  cardMessage          String?
+  cardSignOff          String?
+  anonymous            Boolean     @default(false)
+  subtotal             Int
+  discount             Int         @default(0)
+  deliveryFee          Int
+  total                Int
+  paymentMethod        String
+  paymentProvider      String? // payfast
+  paymentReference     String?     @unique // the provider's transaction id (PayFast pf_payment_id)
+  paidAt               DateTime?
+  // Asked for at checkout; the reminder is created once payment is confirmed.
+  remindNextYear       Boolean     @default(false)
+  createdAt            DateTime    @default(now())
+  items                OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  packageId String?
+  package   Package? @relation(fields: [packageId], references: [id])
+  name      String
+  unitPrice Int
+  quantity  Int
+}
+
+// "Let them choose": the sender shares a link, the recipient picks without
+// seeing prices, and the picks come back to the sender to pay for.
+model GiftLink {
+  id            String         @id @default(cuid())
+  token         String         @unique
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipientId   String?
+  recipient     Recipient?     @relation(fields: [recipientId], references: [id], onDelete: SetNull)
+  recipientName String
+  occasionId    String?
+  occasion      Occasion?      @relation(fields: [occasionId], references: [id], onDelete: SetNull)
+  budget        Int? // null = no limit
+  categories    String // comma-separated: flowers,plants,hampers,extras
+  message       String
+  askAddress    Boolean        @default(true)
+  status        String         @default("sent") // sent | opened | chosen | ordered | cancelled
+  expiresAt     DateTime
+  openedAt      DateTime?
+  chosenAt      DateTime?
+  // The recipient's response
+  responseNote  String?
+  likedColours  String         @default("")
+  preferredDate String?
+  phone         String?
+  addressLine   String?
+  suburb        String?
+  city          String?
+  postalCode    String?
+  addressType   String?
+  createdAt     DateTime       @default(now())
+  items         GiftLinkItem[]
+  order         Order?
+}
+
+model GiftLinkItem {
+  id         String   @id @default(cuid())
+  giftLinkId String
+  giftLink   GiftLink @relation(fields: [giftLinkId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  quantity   Int      @default(1)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
