@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Caprasimo, Figtree, Kalam } from "next/font/google";
+import { Inter, Kalam } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/NavLinks";
+import { RouteTransition } from "@/components/RouteTransition";
 import { PreviewHeader } from "../components/PreviewHeader";
 import "./preview.css";
 
-const display = Caprasimo({ subsets: ["latin"], weight: "400", variable: "--font-caprasimo", display: "swap" });
-const sans = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const hand = Kalam({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-kalam", display: "swap" });
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d3a2f",
+  themeColor: "#f5f5f7",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -23,14 +23,16 @@ export const viewport: Viewport = {
 
 export default function PreviewLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-ZA" className={`${display.variable} ${sans.variable} ${hand.variable}`}>
+    <html lang="en-ZA" className={`${sans.variable} ${hand.variable}`}>
       <body className="min-h-dvh antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
           Skip to content
         </a>
         <PreviewHeader />
-        <main id="main">{children}</main>
-        <Footer />
+        <RouteTransition>
+          <main id="main">{children}</main>
+          <Footer />
+        </RouteTransition>
         <MobileTabBar />
       </body>
     </html>

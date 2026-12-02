@@ -37,7 +37,7 @@ npm run db:reset
 - Prisma 6 with SQLite for development. Switch the provider to `postgresql` for production; the models use nothing SQLite-specific.
 - Tailwind CSS 4
 - Login sessions in a signed httpOnly cookie (jose) with bcrypt password hashes
-- Fonts: Caprasimo (display), Figtree (text), Kalam (handwritten card messages)
+- Fonts: San Francisco on Apple devices with Inter everywhere else, and Kalam for handwritten card messages only
 
 ## How it's organised
 
@@ -54,6 +54,7 @@ src/lib/
   cart.ts                   cookie cart and price resolution
   auth.ts                   sessions and password hashing
   art.ts                    illustration recipes and colour helpers
+  images.ts                 asks Unsplash for the photo size each slot needs (srcset)
   notify.ts                 in-app notifications and an email stub
   payfast.ts                PayFast checkout form signing and ITN verification
   payments.ts               marking an order paid (gift link, reminder, confirmation)
@@ -62,7 +63,26 @@ src/app/api/payments/payfast/notify/route.ts  PayFast ITN webhook
 src/app/checkout/return/route.ts              PayFast return URL (empties the cart)
 src/components/FlowerArt.tsx  procedural SVG bouquet illustrations
 src/components/GiftChooser.tsx  the recipient's price-free chooser
+src/components/RouteTransition.tsx  page-change motion (push, pop, zoom, dissolve)
+src/components/HomeSections.tsx     home page sections, shared with the preview
+src/components/ProductView.tsx      product page layout, shared with the preview
+src/components/MoodHero.tsx         the home page's feeling picker and hero photo
+src/components/StickyBuyBar.tsx     "Add to cart" bar that rises once the page's own button scrolls away
 ```
+
+## Design and motion
+
+The interface is meant to recede so the flowers carry the colour: a pale grey canvas (`mist`), white surfaces, near-black type (`ink`) and one accent (`protea`) for actions. Bars that float over content (the header, the phone tab bar and the buy bar) use a translucent `glass` material. The tokens and shared classes (`btn`, `chip`, `field`, `surface`, `glass`, `press`) live in `src/app/globals.css`.
+
+Page changes use React's `<ViewTransition>` with the browser's View Transitions API, styled after iOS. A link picks its motion with `transitionTypes`:
+
+| Type | Used for | What moves |
+| --- | --- | --- |
+| `zoom` / `zoom-out` | opening a product, and going back to the list | the product photo flies between card and page while the page behind recedes |
+| `push` / `pop` | going deeper into a section (occasions, delivery), and back | the new page slides in from the right; on phones it travels the full width |
+| none | tabs, the header, the browser's back button | a short dissolve |
+
+The header and tab bar hold still during every transition. A photo can carry the flying-photo name only once per page, so grids that repeat a product pass `noMorph`. With "reduce motion" switched on, every transition becomes a short dissolve. Browsers without view transitions simply change pages without animating.
 
 ## Let them choose: how it works
 

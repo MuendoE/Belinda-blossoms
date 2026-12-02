@@ -7,29 +7,27 @@ import { REPO_URL } from "./links";
 /** The shop's header without search, sign-in or cart, plus a preview notice. */
 export function PreviewHeader() {
   return (
-    <header className="sticky top-0 z-40">
-      <div className="bg-ink text-white">
-        <div className="container-page flex min-h-9 items-center justify-center gap-x-3 py-1.5 text-center text-[0.8rem] sm:text-sm">
-          <span>
-            <span className="font-semibold">Preview:</span> browse the shop. Ordering, accounts and payments are switched off here.
-          </span>
-          <Link href="/about-preview" className="hidden shrink-0 underline underline-offset-2 sm:inline">
+    <>
+      <div className="bg-white text-[0.8125rem] text-ink-soft">
+        <div className="container-page flex min-h-9 items-center justify-center gap-x-3 py-2 text-center">
+          <span>Preview: browse the shop. Ordering, accounts and payments are switched off here.</span>
+          <Link href="/about-preview" className="link hidden shrink-0 sm:inline">
             About this preview
           </Link>
         </div>
       </div>
-      <div className="border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <div className="container-page flex h-16 items-center gap-4">
+      <header className="glass sticky top-0 z-40 border-b border-black/[0.07]" style={{ viewTransitionName: "site-header" }}>
+        <div className="container-page flex h-[3.25rem] items-center gap-4">
           <Logo />
           <NavLinks />
-          <div className="ml-auto flex items-center gap-2">
-            <span className="rounded-full bg-pollen-tint px-3 py-1 text-xs font-bold">Preview</span>
-            <a href={REPO_URL} className="grid size-11 place-items-center rounded-full hover:bg-mist" aria-label="Source code on GitHub">
-              <Icon name="link" />
+          <div className="ml-auto flex items-center gap-1">
+            <span className="rounded-full bg-black/[0.055] px-2.5 py-1 text-[0.75rem] font-medium text-ink-soft">Preview</span>
+            <a href={REPO_URL} className="press grid size-11 place-items-center rounded-full text-ink/85 hover:bg-black/[0.05]" aria-label="Source code on GitHub">
+              <Icon name="link" className="size-[1.3rem]" />
             </a>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

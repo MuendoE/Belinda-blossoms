@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Caprasimo, Figtree, Kalam } from "next/font/google";
+import { Inter, Kalam } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HideOnGiftPage } from "@/components/HideOnGiftPage";
 import { MobileTabBar } from "@/components/NavLinks";
+import { RouteTransition } from "@/components/RouteTransition";
 import "./globals.css";
 
-const display = Caprasimo({ subsets: ["latin"], weight: "400", variable: "--font-caprasimo", display: "swap" });
-const sans = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
+// San Francisco is used on Apple devices; Inter stands in everywhere else.
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Handwriting appears only on message cards, where it stands for a real handwritten card.
 const hand = Kalam({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-kalam", display: "swap" });
 
 export const metadata: Metadata = {
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d3a2f",
+  themeColor: "#f5f5f7",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -25,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-ZA" className={`${display.variable} ${sans.variable} ${hand.variable}`}>
+    <html lang="en-ZA" className={`${sans.variable} ${hand.variable}`}>
       <body className="min-h-dvh antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
           Skip to content
@@ -33,9 +35,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HideOnGiftPage>
           <Header />
         </HideOnGiftPage>
-        <main id="main">{children}</main>
+        <RouteTransition>
+          <main id="main">{children}</main>
+          <HideOnGiftPage>
+            <Footer />
+          </HideOnGiftPage>
+        </RouteTransition>
         <HideOnGiftPage>
-          <Footer />
           <MobileTabBar />
         </HideOnGiftPage>
       </body>

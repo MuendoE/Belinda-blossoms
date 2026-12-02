@@ -4,7 +4,7 @@
 // Understands the same ?category=&colour=&price=&season=&q= links as the real shop.
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState, ViewTransition } from "react";
 import { Icon } from "@/components/Icon";
 import { ProductGrid, type CardProduct } from "@/components/ProductCard";
 import { CATEGORIES, COLOURS, type CategoryId } from "@/lib/catalog";
@@ -48,7 +48,13 @@ export function ShopView({ products, seasonId, seasonName, initial = NO_FILTERS 
   const initialKey = JSON.stringify(initial);
   useEffect(() => setF(JSON.parse(initialKey) as Filters), [initialKey]);
 
-  const set = (patch: Partial<Filters>) => setF((cur) => ({ ...cur, ...patch }));
+  // Filter taps run as transitions, so the results dissolve and shared bouquets glide.
+  // Typing in search updates at once, without animation.
+  const set = (patch: Partial<Filters>) => {
+    const apply = () => setF((cur) => ({ ...cur, ...patch }));
+    if ("q" in patch) apply();
+    else startTransition(apply);
+  };
   const toggle = (k: keyof Filters, v: string) => set({ [k]: f[k] === v ? "" : v });
 
   const shown = useMemo(() => {
@@ -78,11 +84,11 @@ export function ShopView({ products, seasonId, seasonName, initial = NO_FILTERS 
         : "Shop flowers and gifts";
 
   return (
-    <div className="container-page pt-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="container-page pt-10 sm:pt-16">
+      <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="text-[2.2rem] sm:text-[2.8rem]">{title}</h1>
-          <p className="mt-1 text-muted">{shown.length} {shown.length === 1 ? "gift" : "gifts"}</p>
+          <h1 className="text-[2.75rem] sm:text-[4rem]">{title}</h1>
+          <p className="mt-2 text-[1.0625rem] text-muted">{shown.length} {shown.length === 1 ? "gift" : "gifts"}</p>
         </div>
         <div role="search" className="relative w-full sm:w-80">
           <label htmlFor="shop-search" className="sr-only">Search the shop</label>
@@ -98,7 +104,7 @@ export function ShopView({ products, seasonId, seasonName, initial = NO_FILTERS 
         </div>
       </div>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-8 space-y-2.5">
         <FilterRow label="Type">
           <button type="button" className="chip" data-active={!f.category} onClick={() => set({ category: "" })}>All flowers and gifts</button>
           {(Object.keys(CATEGORIES) as CategoryId[]).map((c) => (
@@ -121,31 +127,36 @@ export function ShopView({ products, seasonId, seasonName, initial = NO_FILTERS 
         </FilterRow>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5 text-sm">
+      <div className="mt-8 border-t border-black/[0.08] pt-5">
+        <div className="inline-flex max-w-full gap-0.5 overflow-x-auto whitespace-nowrap rounded-full bg-black/[0.055] p-1 text-[0.875rem] [scrollbar-width:none]">
         {Object.entries(SORTS).map(([id, label]) => (
           <button
             key={id}
             type="button"
-            className={`rounded-full px-3 py-1.5 ${(f.sort || "popular") === id ? "bg-sage font-semibold" : "text-muted hover:text-ink"}`}
+            aria-pressed={(f.sort || "popular") === id}
+            className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${(f.sort || "popular") === id ? "bg-white text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12),0_0_0_0.5px_rgb(0_0_0/0.04)]" : "text-ink/60 hover:text-ink"}`}
             onClick={() => set({ sort: id === "popular" ? "" : id })}
           >
             {label}
           </button>
         ))}
+        </div>
       </div>
 
-      <div className="mt-6">
-        {shown.length ? (
-          <ProductGrid products={shown} />
-        ) : (
-          <div className="rounded-[var(--radius-card)] bg-white p-8 text-center">
-            <p className="font-semibold">Nothing matches those filters.</p>
-            <button type="button" className="btn btn-ink mt-5" onClick={() => set(NO_FILTERS)}>
-              Show everything
-            </button>
-          </div>
-        )}
-      </div>
+      <ViewTransition key={JSON.stringify(f)} enter="fade" exit="fade" default="none">
+        <div className="mt-8">
+          {shown.length ? (
+            <ProductGrid products={shown} />
+          ) : (
+            <div className="surface p-10 text-center">
+              <p className="text-[1.1875rem] font-semibold">Nothing matches those filters.</p>
+              <button type="button" className="btn btn-ink mt-6" onClick={() => set(NO_FILTERS)}>
+                Show everything
+              </button>
+            </div>
+          )}
+        </div>
+      </ViewTransition>
     </div>
   );
 }
@@ -153,7 +164,7 @@ export function ShopView({ products, seasonId, seasonName, initial = NO_FILTERS 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-2 sm:grid-cols-[7rem_1fr] sm:items-center">
-      <p className="text-sm font-semibold text-muted">{label}</p>
+      <p className="text-[0.875rem] text-muted">{label}</p>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );

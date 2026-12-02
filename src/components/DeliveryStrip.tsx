@@ -17,6 +17,7 @@ function message(): string {
   return "Same-day cut-off has passed. Order now for next-day delivery.";
 }
 
+/** A quiet ribbon above the bar. It scrolls away with the page. */
 export function DeliveryStrip() {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
@@ -25,10 +26,10 @@ export function DeliveryStrip() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="bg-ink text-[0.82rem] text-white/90">
-      <div className="container-page flex min-h-9 items-center justify-center gap-2 py-1.5 text-center">
+    <div className="bg-white text-[0.8125rem] text-ink-soft">
+      <div className="container-page flex min-h-9 items-center justify-center gap-2 py-2 text-center">
         <span aria-live="polite">{text ?? "Same-day delivery in Joburg, Pretoria, Cape Town and Durban when you order by 2pm."}</span>
-        <Link href="/delivery" className="hidden shrink-0 underline underline-offset-2 sm:inline">
+        <Link href="/delivery" className="link hidden shrink-0 sm:inline">
           Delivery options
         </Link>
       </div>

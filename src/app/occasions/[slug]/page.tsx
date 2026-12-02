@@ -37,57 +37,60 @@ export default async function OccasionPage({ params }: Params) {
 
   return (
     <>
-      <section style={{ background: occasion.tone }}>
-        <div className="container-page py-10 sm:py-14">
-          <Link href={`/occasions#${occasion.feeling}`} className="text-sm font-semibold text-ink/70 hover:text-ink">
-            {feeling?.label}
-          </Link>
-          <h1 className="mt-2 text-[2.5rem] sm:text-[3.4rem]">{occasion.name}</h1>
-          <p className="mt-2 text-xl font-semibold text-ink/85">{occasion.tagline}</p>
-          <p className="mt-3 max-w-2xl text-ink/80">{occasion.description}</p>
-          {occasion.deliveryTip && (
-            <p className="mt-5 flex max-w-2xl gap-3 rounded-2xl bg-white/70 p-4 text-sm">
-              <Icon name="truck" className="size-5 shrink-0 text-protea" />
-              <span>{occasion.deliveryTip}</span>
-            </p>
-          )}
-        </div>
+      <section className="container-page pt-4 sm:pt-8">
+        <Link
+          href={`/occasions#${occasion.feeling}`}
+          transitionTypes={["pop"]}
+          className="press -ml-1 inline-flex h-9 items-center gap-0.5 rounded-full pr-2 text-[0.9375rem] text-protea"
+        >
+          <Icon name="chevronLeft" className="size-5" strokeWidth={2} />
+          {feeling?.label ?? "Occasions"}
+        </Link>
+        <h1 className="mt-4 text-[2.75rem] sm:text-[4rem]">{occasion.name}</h1>
+        <p className="mt-3 max-w-2xl text-[1.3125rem] font-semibold leading-snug tracking-[-0.02em] text-ink-soft">{occasion.tagline}</p>
+        <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-muted">{occasion.description}</p>
+        {occasion.deliveryTip && (
+          <p className="surface mt-6 flex max-w-2xl gap-3.5 p-4 text-[0.9375rem] leading-relaxed">
+            <Icon name="truck" className="mt-0.5 size-5 shrink-0 text-protea" />
+            <span>{occasion.deliveryTip}</span>
+          </p>
+        )}
       </section>
 
       <div className="container-page">
-        <section className="mt-10">
-          <h2 className="text-[1.75rem] sm:text-[2.1rem]">Packages</h2>
+        <section className="mt-16">
+          <h2 className="text-[1.875rem] sm:text-[2.5rem]">Packages</h2>
           <div className={`mt-6 grid gap-5 ${occasion.packages.length > 2 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2"}`}>
             {occasion.packages.map((pkg) => {
               const sum = pkg.items.reduce((n, i) => n + i.product.price * i.quantity, 0);
               const main = pkg.items.filter((i) => i.product.category !== "extra");
               const extras = pkg.items.filter((i) => i.product.category === "extra");
               return (
-                <article key={pkg.id} id={pkg.slug} className="flex scroll-mt-32 flex-col rounded-[var(--radius-card)] bg-white p-5 sm:p-6">
-                  <div className="relative grid aspect-[4/3] place-items-center rounded-2xl" style={{ background: occasion.tone }}>
-                    {main[0] && <FlowerArt art={main[0].product.art} seed={main[0].product.slug} image={main[0].product.image} className={main[0].product.image ? "absolute inset-0 size-full rounded-2xl" : "h-[92%]"} title={main[0].product.name} />}
+                <article key={pkg.id} id={pkg.slug} className="surface flex scroll-mt-32 flex-col p-4 sm:p-5">
+                  <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[1.125rem] bg-mist">
+                    {main[0] && <FlowerArt art={main[0].product.art} seed={main[0].product.slug} image={main[0].product.image} className={main[0].product.image ? "absolute inset-0 size-full" : "h-[92%]"} title={main[0].product.name} />}
                     <div className="absolute bottom-2 right-2 flex -space-x-3">
                       {[...main.slice(1), ...extras].map((i) => (
-                        <span key={i.id} className="size-14 rounded-full bg-white p-1 ring-2 ring-white" title={i.product.name}>
+                        <span key={i.id} className="size-12 overflow-hidden rounded-full bg-white ring-[3px] ring-white" title={i.product.name}>
                           <FlowerArt art={i.product.art} seed={i.product.slug} image={i.product.image} className="size-full rounded-full" />
                         </span>
                       ))}
                     </div>
                   </div>
-                  <p className="mt-4 text-sm font-semibold text-protea">{pkg.tier}</p>
-                  <h3 className="mt-0.5 text-2xl">{pkg.name}</h3>
-                  <p className="mt-1 text-sm text-muted">{pkg.blurb}</p>
-                  <ul className="mt-4 space-y-1.5 text-sm">
+                  <p className="mt-5 px-1 text-[0.8125rem] font-medium text-protea">{pkg.tier}</p>
+                  <h3 className="mt-0.5 px-1 text-[1.5rem] tracking-[-0.025em]">{pkg.name}</h3>
+                  <p className="mt-1.5 px-1 text-[0.9375rem] leading-relaxed text-muted">{pkg.blurb}</p>
+                  <ul className="mt-4 space-y-1.5 px-1 text-[0.9375rem]">
                     {pkg.items.map((i) => (
                       <li key={i.id} className="flex items-center gap-2">
                         <Icon name="check" className="size-4 shrink-0 text-leaf" strokeWidth={2.5} />
-                        <Link href={`/shop/${i.product.slug}`} className="hover:underline">{i.product.name}</Link>
+                        <Link href={`/shop/${i.product.slug}`} transitionTypes={["push"]} className="hover:text-protea">{i.product.name}</Link>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto flex items-end justify-between gap-3 pt-6">
+                  <div className="mt-auto flex items-end justify-between gap-3 px-1 pb-1 pt-6">
                     <div>
-                      <p className="text-2xl font-semibold">{rand(pkg.price)}</p>
+                      <p className="text-[1.5rem] font-semibold tracking-[-0.025em]">{rand(pkg.price)}</p>
                       {sum > pkg.price && <p className="text-sm text-muted">You save {rand(sum - pkg.price)}</p>}
                     </div>
                     <form action={addToCart}>
@@ -103,10 +106,10 @@ export default async function OccasionPage({ params }: Params) {
           </div>
         </section>
 
-        <section className="mt-14 grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+        <section className="mt-24 grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
-            <h2 className="text-[1.75rem]">Stuck for words?</h2>
-            <p className="mt-2 text-muted">Borrow one of these for your card. You can choose one at checkout, or write your own.</p>
+            <h2 className="text-[1.875rem] sm:text-[2.5rem]">Stuck for words?</h2>
+            <p className="mt-3 text-[1.0625rem] leading-relaxed text-muted">Borrow one of these for your card. You can choose one at checkout, or write your own.</p>
           </div>
           <ul className="grid gap-3">
             {messages.map((m) => (
@@ -115,15 +118,15 @@ export default async function OccasionPage({ params }: Params) {
           </ul>
         </section>
 
-        <section className="mt-14 rounded-[var(--radius-card)] bg-ink p-6 text-white sm:p-8">
+        <section className="mt-24 rounded-[var(--radius-card)] bg-ink p-7 text-white sm:p-12">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div className="max-w-xl">
-              <h2 className="text-[1.6rem]">Let them choose their own</h2>
-              <p className="mt-2 text-white/80">
+              <h2 className="text-[1.875rem] sm:text-[2.5rem]">Let them choose their own</h2>
+              <p className="mt-3 text-[1.0625rem] leading-relaxed text-white/75">
                 Send a {occasion.name.toLowerCase()} link. They pick from flowers within your budget, never see a price, and you pay once they&rsquo;ve chosen.
               </p>
             </div>
-            <Link href={`/let-them-choose?occasion=${occasion.slug}`} className="btn bg-white text-ink hover:bg-pollen-tint">
+            <Link href={`/let-them-choose?occasion=${occasion.slug}`} transitionTypes={["push"]} className="btn btn-lg bg-white text-ink hover:bg-white/90">
               <Icon name="link" className="size-5" />
               Send a choice link
             </Link>
@@ -131,8 +134,8 @@ export default async function OccasionPage({ params }: Params) {
         </section>
 
         {ordered.length > 0 && (
-          <section className="mt-14">
-            <h2 className="mb-6 text-[1.75rem]">Or send a single gift</h2>
+          <section className="mt-24">
+            <h2 className="mb-8 text-[1.875rem] sm:text-[2.5rem]">Or send a single gift</h2>
             <ProductGrid products={ordered} columns="wide" />
           </section>
         )}
